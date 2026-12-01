@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#ff6a13">
 <meta name="mobile-web-app-capable" content="yes">
 <title>Driver Plus</title>
-<meta name="copiloto-ui" content="1796155914">
+<meta name="copiloto-ui" content="1796157015">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
@@ -1084,7 +1084,7 @@ textarea.dg{width:100%;height:150px;font-size:11px;font-family:monospace;border:
       <input type="file" id="acFile" accept="application/json,.json" style="display:none">
       <button class="btn red sm" id="acClearH">Borrar historial de viajes</button>
     </div>
-    <p class="sub" style="margin-top:18px;font-size:13px"><span id="verTxt">Driver Plus v1.7 (prueba)</span> · tus datos se guardan en este teléfono.</p>
+    <p class="sub" style="margin-top:18px;font-size:13px"><span id="verTxt">Driver Plus v1.8 (prueba)</span> · tus datos se guardan en este teléfono.</p>
   </section>
 
   <!-- PARÁMETROS -->
@@ -1443,7 +1443,7 @@ function onMapClick(e){
   if(!map)return;
   if(DRAWING){
     if(DRAWING.kind==='circle'){
-      var z={id:null,name:'Zona '+(ZONES.length+1),type:'blocked',shape:'circle',lat:e.latlng.lat,lng:e.latlng.lng,r:500};
+      var z={id:null,name:'Zona '+(ZONES.length+1),type:'allowed',shape:'circle',lat:e.latlng.lat,lng:e.latlng.lng,r:500};
       endDraw();editZone(z,true);
     }else{
       DRAWING.pts.push([e.latlng.lat,e.latlng.lng]);
@@ -1460,7 +1460,7 @@ function polyHint(){
     {t:'Cancelar',f:endDraw},
     {t:'Listo',p:true,f:function(){
       if(DRAWING.pts.length<3){toast('Marca al menos 3 puntos');return}
-      var z={id:null,name:'Zona '+(ZONES.length+1),type:'blocked',shape:'poly',pts:DRAWING.pts.slice()};
+      var z={id:null,name:'Zona '+(ZONES.length+1),type:'allowed',shape:'poly',pts:DRAWING.pts.slice()};
       endDraw();editZone(z,true);
     }}]);
 }
@@ -1486,7 +1486,6 @@ function editZone(zOrId,isNew){
       ctr.on('drag',function(){var p=ctr.getLatLng();d.lat=p.lat;d.lng=p.lng;prev.setLatLng(p)});
       if(!isNew&&zoneLayers[z.id])map.removeLayer(zoneLayers[z.id]);}
     else{prev=L.polygon(d.pts,{color:col,fillColor:col,fillOpacity:.25,weight:2.5,interactive:false}).addTo(map)}
-    map.fitBounds(prev.getBounds().pad(.6),{maxZoom:17});
   }
   var rBar=null;
   function killBar(){if(rBar){rBar.remove();rBar=null}var shh=$('#sheet');if(shh)shh.style.transform='';var sc=$('#scrim');if(sc){sc.style.pointerEvents='';sc.style.background=''}}
@@ -1519,7 +1518,9 @@ function editZone(zOrId,isNew){
       rBar.style.cssText='position:fixed;left:12px;right:12px;z-index:620;background:#fff;border-radius:18px;padding:6px 14px 12px;box-shadow:0 6px 22px rgba(0,0,0,.28)';
       rBar.innerHTML='<div class="grab" id="rGrab" style="margin-bottom:6px"></div><div class="lbl" style="margin:0 0 6px">Radio: <b id="rLbl">'+rl(d.r)+'</b> · arrastra el punto naranja para mover el centro</div><input class="rsl" type="range" id="zR" min="0" max="1000" step="1" value="'+tOf(d.r)+'" style="width:100%">';
       document.body.appendChild(rBar);
-      place=function(){if(!rBar)return;var vh=sCol?84:s.offsetHeight;var bh=rBar.offsetHeight;rBar.style.bottom=(vh+12)+'px';map.fitBounds(prev.getBounds(),{paddingTopLeft:[24,110],paddingBottomRight:[24,vh+bh+40],maxZoom:17,animate:false})};
+      place=function(){if(!rBar)return;var vh=sCol?84:s.offsetHeight;var bh=rBar.offsetHeight;rBar.style.bottom=(vh+12)+'px'};
+      var keepVisible=function(){/* sin cambiar el zoom: solo desplaza si el centro quedó tapado por los paneles */var vh=sCol?84:s.offsetHeight,bh=rBar?rBar.offsetHeight:0,H=window.innerHeight,pt=map.latLngToContainerPoint([d.lat,d.lng]),lim=H-vh-bh-60;if(pt.y>lim)map.panBy([0,pt.y-lim+40],{animate:true})};
+      setTimeout(keepVisible,500);
       setTimeout(place,80);setTimeout(place,400);
       var zr=$('#zR',rBar);
       zr.oninput=function(){d.r=rOf(+this.value);$('#rLbl',rBar).textContent=rl(d.r);prev.setRadius(d.r)};
