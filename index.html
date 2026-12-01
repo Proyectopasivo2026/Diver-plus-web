@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#ff6a13">
 <meta name="mobile-web-app-capable" content="yes">
 <title>Driver Plus</title>
-<meta name="copiloto-ui" content="1796105181">
+<meta name="copiloto-ui" content="1796110615">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
@@ -1081,7 +1081,7 @@ textarea.dg{width:100%;height:150px;font-size:11px;font-family:monospace;border:
       <input type="file" id="acFile" accept="application/json,.json" style="display:none">
       <button class="btn red sm" id="acClearH">Borrar historial de viajes</button>
     </div>
-    <p class="sub" style="margin-top:18px;font-size:13px"><span id="verTxt">Driver Plus v0.5 (prueba)</span> · tus datos se guardan en este teléfono.</p>
+    <p class="sub" style="margin-top:18px;font-size:13px"><span id="verTxt">Driver Plus v0.7 (prueba)</span> · tus datos se guardan en este teléfono.</p>
   </section>
 
   <!-- PARÁMETROS -->
@@ -1661,7 +1661,7 @@ $('#fab').addEventListener('click',function(){
 /* ================= puente con la app Android ================= */
 function syncNative(){
   if(!window.Android)return;
-  try{window.Android.setConfig(JSON.stringify({params:P,zones:ZONES,pkg:ACC.pkg,swap:!!ACC.nSwap,pos:ACC.nPos||'top',overlay:ACC.nOverlay!==false}))}catch(e){}
+  try{window.Android.setConfig(JSON.stringify({params:P,zones:ZONES,pkg:ACC.pkg,swap:!!ACC.nSwap,pos:ACC.nPos||'top',overlay:ACC.nOverlay!==false,auto:ACC.nAuto!==false,autoAccept:!!ACC.nAcc}))}catch(e){}
 }
 function pullNative(){
   if(!window.Android)return;
@@ -1701,6 +1701,8 @@ function renderNative(){
   h+=swRow('nOverlay','Burbuja con el veredicto','Se muestra sobre inDrive. No bloquea los toques.',ACC.nOverlay!==false);
   h+=swRow('nPos','Burbuja abajo en vez de arriba','Cámbiala si tapa algo importante.',ACC.nPos==='bottom');
   h+=swRow('nSwap','Invertir distancias','Actívalo si Driver Plus confunde recogida y viaje.',!!ACC.nSwap);
+  h+=swRow('nAuto','Abrir ofertas solas','Toca cada oferta de la lista para leer sus km y decirte si conviene. Nunca acepta por ti.',ACC.nAuto!==false);
+  h+=swRow('nAcc','Aceptar solas las que cumplen','Pulsa Aceptar en las ofertas que cumplen todos tus parámetros. Revisa que los km salgan bien antes de activarlo.',!!ACC.nAcc);
   h+='<button class="btn ghost sm" data-n="diag" style="margin-top:12px">🔍 Ver lo que lee Driver Plus</button>';
   h+='<div class="sub" style="font-size:12px;margin:8px 0 0">App vigilada: '+esc(st.pkg||'')+(st.lastPkg?' · última app vista: '+esc(st.lastPkg):'')+'</div>';
   box.innerHTML=h;
@@ -1725,6 +1727,8 @@ $('#natCard').addEventListener('click',function(e){
     if(k==='nOverlay')ACC.nOverlay=!(ACC.nOverlay!==false);
     else if(k==='nPos')ACC.nPos=ACC.nPos==='bottom'?'top':'bottom';
     else if(k==='nSwap')ACC.nSwap=!ACC.nSwap;
+    else if(k==='nAuto')ACC.nAuto=(ACC.nAuto===false);
+    else if(k==='nAcc')ACC.nAcc=!ACC.nAcc;
     LS.set(K.acc,ACC);syncNative();renderNative();return;
   }
   var n=b.dataset.n,A=window.Android;
