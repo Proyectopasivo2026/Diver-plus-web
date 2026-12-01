@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#ff6a13">
 <meta name="mobile-web-app-capable" content="yes">
 <title>Driver Plus</title>
-<meta name="copiloto-ui" content="1796142864">
+<meta name="copiloto-ui" content="1796155914">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
@@ -881,7 +881,10 @@ details[open] summary:after{content:" ▴"}
 .sheet{position:fixed;left:0;right:0;bottom:0;max-height:88dvh;overflow-y:auto;background:#fff;border-radius:28px 28px 0 0;padding:18px 20px calc(22px + var(--sab));z-index:610;transform:translateY(105%);transition:transform .2s ease}
 .sheet.on{transform:none}
 .sheet h3{margin:4px 0 12px;font-size:22px}
-.grab{width:44px;height:5px;border-radius:5px;background:#d5d8e0;margin:0 auto 10px}
+.grab{width:44px;height:5px;border-radius:5px;background:#d5d8e0;margin:0 auto 10px;position:relative}
+.grab::after{content:'';position:absolute;left:-90px;right:-90px;top:-18px;bottom:-26px}
+#rBar .rsl{display:block}
+#rBar.min .rsl{display:none}
 .seg{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .seg button{height:48px;border-radius:14px;background:var(--card);font-weight:700;border:2px solid transparent}
 .seg button.on.bad{background:var(--red-soft);color:var(--red);border-color:var(--red)}
@@ -1081,7 +1084,7 @@ textarea.dg{width:100%;height:150px;font-size:11px;font-family:monospace;border:
       <input type="file" id="acFile" accept="application/json,.json" style="display:none">
       <button class="btn red sm" id="acClearH">Borrar historial de viajes</button>
     </div>
-    <p class="sub" style="margin-top:18px;font-size:13px"><span id="verTxt">Driver Plus v1.6 (prueba)</span> · tus datos se guardan en este teléfono.</p>
+    <p class="sub" style="margin-top:18px;font-size:13px"><span id="verTxt">Driver Plus v1.7 (prueba)</span> · tus datos se guardan en este teléfono.</p>
   </section>
 
   <!-- PARÁMETROS -->
@@ -1486,7 +1489,7 @@ function editZone(zOrId,isNew){
     map.fitBounds(prev.getBounds().pad(.6),{maxZoom:17});
   }
   var rBar=null;
-  function killBar(){if(rBar){rBar.remove();rBar=null}var sc=$('#scrim');if(sc){sc.style.pointerEvents='';sc.style.background=''}}
+  function killBar(){if(rBar){rBar.remove();rBar=null}var shh=$('#sheet');if(shh)shh.style.transform='';var sc=$('#scrim');if(sc){sc.style.pointerEvents='';sc.style.background=''}}
   function cleanup(){killBar();if(prev)map.removeLayer(prev);if(ctr)map.removeLayer(ctr);renderZonesOnMap()}
   var circ=d.shape==='circle';
   openSheet('<h3>'+(isNew?'Nueva zona':'Editar zona')+'</h3>'+
@@ -1497,17 +1500,32 @@ function editZone(zOrId,isNew){
    '<div class="acts"><button class="btn ghost sm" id="zCancel">Cancelar</button><button class="btn sm" id="zSave">Guardar</button></div>'+
    (isNew?'':'<button class="btn red sm" id="zDel" style="margin-top:10px">Eliminar zona</button>'),function(s){
     $$('.seg button',s).forEach(function(b){b.onclick=function(){d.type=b.dataset.t;$$('.seg button',s).forEach(function(x){x.classList.toggle('on',x===b)});if(prev)prev.setStyle({color:zoneColor(d.type),fillColor:zoneColor(d.type)})}});
+    var sCol=false,bCol=false,place=function(){};
+    function swipe(el,onTap,onDown,onUp){
+      var y0=null;
+      el.addEventListener('touchstart',function(e){y0=e.touches[0].clientY},{passive:true});
+      el.addEventListener('touchend',function(e){if(y0==null)return;var dy=e.changedTouches[0].clientY-y0;y0=null;e.preventDefault();if(Math.abs(dy)<10)onTap();else if(dy>0)onDown();else onUp()});
+      el.addEventListener('click',onTap);
+    }
+    function setSheet(c){sCol=c;s.style.transform=c?'translateY(calc(100% - 84px))':'';setTimeout(place,60);setTimeout(place,260)}
+    swipe($('.grab',s),function(){setSheet(!sCol)},function(){setSheet(true)},function(){setSheet(false)});
     if(circ){
       var sc=$('#scrim');sc.style.background='transparent';sc.style.pointerEvents='none';
-      rBar=document.createElement('div');
-      rBar.style.cssText='position:fixed;left:12px;right:12px;z-index:620;background:#fff;border-radius:18px;padding:10px 14px 12px;box-shadow:0 6px 22px rgba(0,0,0,.28)';
-      rBar.innerHTML='<div class="lbl" style="margin:0 0 6px">Radio: <b id="rLbl">'+d.r+' m</b> · arrastra el punto naranja para mover el centro</div><input type="range" id="zR" min="100" max="5000" step="50" value="'+d.r+'" style="width:100%">';
+      var R0=100,RK=Math.log(300);
+      var rOf=function(t){return Math.round(R0*Math.exp(RK*t/1000)/50)*50};
+      var tOf=function(r){return Math.round(Math.log(Math.max(r,R0)/R0)/RK*1000)};
+      var rl=function(r){return r>=1000?(Math.round(r/100)/10).toString().replace('.',',')+' km':r+' m'};
+      rBar=document.createElement('div');rBar.id='rBar';
+      rBar.style.cssText='position:fixed;left:12px;right:12px;z-index:620;background:#fff;border-radius:18px;padding:6px 14px 12px;box-shadow:0 6px 22px rgba(0,0,0,.28)';
+      rBar.innerHTML='<div class="grab" id="rGrab" style="margin-bottom:6px"></div><div class="lbl" style="margin:0 0 6px">Radio: <b id="rLbl">'+rl(d.r)+'</b> · arrastra el punto naranja para mover el centro</div><input class="rsl" type="range" id="zR" min="0" max="1000" step="1" value="'+tOf(d.r)+'" style="width:100%">';
       document.body.appendChild(rBar);
-      var place=function(){if(!rBar)return;var h=s.offsetHeight;rBar.style.bottom=(h+12)+'px';map.fitBounds(prev.getBounds(),{paddingTopLeft:[24,110],paddingBottomRight:[24,h+110],maxZoom:17,animate:false})};
+      place=function(){if(!rBar)return;var vh=sCol?84:s.offsetHeight;var bh=rBar.offsetHeight;rBar.style.bottom=(vh+12)+'px';map.fitBounds(prev.getBounds(),{paddingTopLeft:[24,110],paddingBottomRight:[24,vh+bh+40],maxZoom:17,animate:false})};
       setTimeout(place,80);setTimeout(place,400);
       var zr=$('#zR',rBar);
-      zr.oninput=function(){d.r=+this.value;$('#rLbl',rBar).textContent=d.r+' m';prev.setRadius(d.r)};
+      zr.oninput=function(){d.r=rOf(+this.value);$('#rLbl',rBar).textContent=rl(d.r);prev.setRadius(d.r)};
       zr.onchange=place;
+      var setBar=function(c){bCol=c;rBar.classList.toggle('min',c);setTimeout(place,60)};
+      swipe($('#rGrab',rBar),function(){setBar(!bCol)},function(){setBar(true)},function(){setBar(false)});
     }
     $('#zCancel',s).onclick=function(){onSheetClose=null;closeSheet();cleanup()};
     $('#zSave',s).onclick=function(){
