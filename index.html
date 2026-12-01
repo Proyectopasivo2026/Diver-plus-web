@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#ff6a13">
 <meta name="mobile-web-app-capable" content="yes">
 <title>Driver Plus</title>
-<meta name="copiloto-ui" content="1796138313">
+<meta name="copiloto-ui" content="1796140007">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
@@ -1081,7 +1081,7 @@ textarea.dg{width:100%;height:150px;font-size:11px;font-family:monospace;border:
       <input type="file" id="acFile" accept="application/json,.json" style="display:none">
       <button class="btn red sm" id="acClearH">Borrar historial de viajes</button>
     </div>
-    <p class="sub" style="margin-top:18px;font-size:13px"><span id="verTxt">Driver Plus v1.4 (prueba)</span> · tus datos se guardan en este teléfono.</p>
+    <p class="sub" style="margin-top:18px;font-size:13px"><span id="verTxt">Driver Plus v1.5 (prueba)</span> · tus datos se guardan en este teléfono.</p>
   </section>
 
   <!-- PARÁMETROS -->
@@ -1485,17 +1485,30 @@ function editZone(zOrId,isNew){
     else{prev=L.polygon(d.pts,{color:col,fillColor:col,fillOpacity:.25,weight:2.5,interactive:false}).addTo(map)}
     map.fitBounds(prev.getBounds().pad(.6),{maxZoom:17});
   }
-  function cleanup(){if(prev)map.removeLayer(prev);if(ctr)map.removeLayer(ctr);renderZonesOnMap()}
+  var rBar=null;
+  function killBar(){if(rBar){rBar.remove();rBar=null}var sc=$('#scrim');if(sc){sc.style.pointerEvents='';sc.style.background=''}}
+  function cleanup(){killBar();if(prev)map.removeLayer(prev);if(ctr)map.removeLayer(ctr);renderZonesOnMap()}
   var circ=d.shape==='circle';
   openSheet('<h3>'+(isNew?'Nueva zona':'Editar zona')+'</h3>'+
    '<div class="lbl">Nombre</div><input class="pin" id="zName" style="height:54px;font-size:18px" value="'+esc(d.name)+'">'+
    '<div class="lbl">Palabras clave (calles o barrios que salen en la oferta, separadas por coma)</div><input class="pin" id="zKw" style="height:48px;font-size:16px" placeholder="Ej: alerce, mirasol" value="'+esc(d.kw||'')+'"><div class="d" style="font-size:12px;color:#6b7180;margin:4px 0 0">En Android, si una palabra aparece en el texto de la oferta de inDrive, Driver Plus cuenta el viaje como dentro de esta zona.</div>'+
    '<div class="lbl">Tipo</div><div class="seg"><button data-t="blocked" class="bad'+(d.type==='blocked'?' on':'')+'">⛔ Bloqueada</button><button data-t="allowed" class="good'+(d.type==='allowed'?' on':'')+'">✅ Permitida</button></div>'+
-   (circ?'<div class="lbl">Radio: <b id="rLbl">'+d.r+' m</b> · arrastra el punto naranja para mover el centro</div><input type="range" id="zR" min="100" max="5000" step="50" value="'+d.r+'">':'<div class="lbl" style="text-transform:none">Polígono de '+d.pts.length+' vértices</div>')+
+   (circ?'':'<div class="lbl" style="text-transform:none">Polígono de '+d.pts.length+' vértices</div>')+
    '<div class="acts"><button class="btn ghost sm" id="zCancel">Cancelar</button><button class="btn sm" id="zSave">Guardar</button></div>'+
    (isNew?'':'<button class="btn red sm" id="zDel" style="margin-top:10px">Eliminar zona</button>'),function(s){
     $$('.seg button',s).forEach(function(b){b.onclick=function(){d.type=b.dataset.t;$$('.seg button',s).forEach(function(x){x.classList.toggle('on',x===b)});if(prev)prev.setStyle({color:zoneColor(d.type),fillColor:zoneColor(d.type)})}});
-    if(circ)$('#zR',s).oninput=function(){d.r=+this.value;$('#rLbl',s).textContent=d.r+' m';prev.setRadius(d.r)};
+    if(circ){
+      var sc=$('#scrim');sc.style.background='transparent';sc.style.pointerEvents='none';
+      rBar=document.createElement('div');
+      rBar.style.cssText='position:fixed;left:12px;right:12px;z-index:620;background:#fff;border-radius:18px;padding:10px 14px 12px;box-shadow:0 6px 22px rgba(0,0,0,.28)';
+      rBar.innerHTML='<div class="lbl" style="margin:0 0 6px">Radio: <b id="rLbl">'+d.r+' m</b> · arrastra el punto naranja para mover el centro</div><input type="range" id="zR" min="100" max="5000" step="50" value="'+d.r+'" style="width:100%">';
+      document.body.appendChild(rBar);
+      var place=function(){if(!rBar)return;var h=s.offsetHeight;rBar.style.bottom=(h+12)+'px';map.fitBounds(prev.getBounds(),{paddingTopLeft:[24,110],paddingBottomRight:[24,h+110],maxZoom:17,animate:false})};
+      setTimeout(place,80);setTimeout(place,400);
+      var zr=$('#zR',rBar);
+      zr.oninput=function(){d.r=+this.value;$('#rLbl',rBar).textContent=d.r+' m';prev.setRadius(d.r)};
+      zr.onchange=place;
+    }
     $('#zCancel',s).onclick=function(){onSheetClose=null;closeSheet();cleanup()};
     $('#zSave',s).onclick=function(){
       d.name=($('#zName',s).value||'').trim()||'Zona';d.kw=($('#zKw',s).value||'').trim();
