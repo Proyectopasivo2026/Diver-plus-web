@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#ff6a13">
 <meta name="mobile-web-app-capable" content="yes">
-<title>Copiloto</title>
-<meta name="copiloto-ui" content="1796104832">
+<title>Driver Plus</title>
+<meta name="copiloto-ui" content="1796105181">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
@@ -923,7 +923,7 @@ textarea.dg{width:100%;height:150px;font-size:11px;font-family:monospace;border:
   <section id="view-home" class="view on">
     <div id="home">
       <div class="hero">
-        <h1>Copiloto</h1>
+        <h1>Driver Plus</h1>
         <p class="tag">Decide rápido: ¿te conviene este viaje o no?</p>
         <div class="row" style="flex-wrap:wrap">
           <span class="chip">⚡ Modo prueba</span>
@@ -1012,7 +1012,7 @@ textarea.dg{width:100%;height:150px;font-size:11px;font-family:monospace;border:
         <span><b>Configuración de parámetros</b><span class="s" id="paramSum">–</span></span>
         <span class="chev">›</span>
       </button>
-      <div class="tip">💡 Para usarla mientras manejas: abre inDrive y Copiloto en <b>pantalla dividida</b> (Recientes → toca el ícono de la app → “Abrir en vista de pantalla dividida”).</div>
+      <div class="tip">💡 Para usarla mientras manejas: abre inDrive y Driver Plus en <b>pantalla dividida</b> (Recientes → toca el ícono de la app → “Abrir en vista de pantalla dividida”).</div>
     </div>
   </section>
 
@@ -1036,7 +1036,7 @@ textarea.dg{width:100%;height:150px;font-size:11px;font-family:monospace;border:
   <!-- ESTADÍSTICAS -->
   <section id="view-stats" class="view">
     <h2>Tus resultados</h2>
-    <p class="sub">Lo que Copiloto revisó por ti</p>
+    <p class="sub">Lo que Driver Plus revisó por ti</p>
     <div class="dark">
       <div><div class="a">Servicios realizados</div><div class="n" id="sDone">0</div><div class="e" id="sEff">0% de efectividad de aceptación</div></div>
       <div class="ok"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7"/></svg></i></div>
@@ -1072,7 +1072,7 @@ textarea.dg{width:100%;height:150px;font-size:11px;font-family:monospace;border:
     <div class="pf"><label class="l" for="acName">Nombre</label><input class="pin" id="acName" placeholder="Tu nombre"></div>
     <div class="pf"><label class="l" for="acCar">Vehículo</label><input class="pin" id="acCar" placeholder="Ej: Ford Ecosport diésel 2017"></div>
     <div class="pf"><label class="l" for="acPkg">Paquete de la app inDrive</label><div class="d" style="font-size:13px;color:#6b7180;margin-bottom:6px">Solo cámbialo si el botón “Abrir inDrive” no abre la app.</div><input class="pin" id="acPkg" autocapitalize="off" autocorrect="off" spellcheck="false"></div>
-    <button class="switch" id="swWake" style="width:100%;text-align:left"><span>Mantener pantalla encendida<small>Mientras Copiloto está abierto</small></span><span class="tg" id="tgWake"></span></button>
+    <button class="switch" id="swWake" style="width:100%;text-align:left"><span>Mantener pantalla encendida<small>Mientras Driver Plus está abierto</small></span><span class="tg" id="tgWake"></span></button>
     <div id="natCard" style="display:none"></div>
     <div class="sect" style="margin-top:26px">Respaldo</div>
     <div class="list">
@@ -1081,12 +1081,12 @@ textarea.dg{width:100%;height:150px;font-size:11px;font-family:monospace;border:
       <input type="file" id="acFile" accept="application/json,.json" style="display:none">
       <button class="btn red sm" id="acClearH">Borrar historial de viajes</button>
     </div>
-    <p class="sub" style="margin-top:18px;font-size:13px"><span id="verTxt">Copiloto v0.4 (prueba)</span> · tus datos se guardan en este teléfono.</p>
+    <p class="sub" style="margin-top:18px;font-size:13px"><span id="verTxt">Driver Plus v0.5 (prueba)</span> · tus datos se guardan en este teléfono.</p>
   </section>
 
   <!-- PARÁMETROS -->
   <section id="view-params" class="view">
-    <div class="top"><button class="back" id="pBack" aria-label="Volver"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><span class="logo">Copiloto</span><span style="width:44px"></span></div>
+    <div class="top"><button class="back" id="pBack" aria-label="Volver"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><span class="logo">Driver Plus</span><span style="width:44px"></span></div>
     <div id="pForm"></div>
   </section>
   <div class="savebar" id="saveBar"><button class="btn" id="pSave">Guardar parámetros</button></div>
@@ -1489,7 +1489,7 @@ function editZone(zOrId,isNew){
   var circ=d.shape==='circle';
   openSheet('<h3>'+(isNew?'Nueva zona':'Editar zona')+'</h3>'+
    '<div class="lbl">Nombre</div><input class="pin" id="zName" style="height:54px;font-size:18px" value="'+esc(d.name)+'">'+
-   '<div class="lbl">Palabras clave (calles o barrios que salen en la oferta, separadas por coma)</div><input class="pin" id="zKw" style="height:48px;font-size:16px" placeholder="Ej: alerce, mirasol" value="'+esc(d.kw||'')+'"><div class="d" style="font-size:12px;color:#6b7180;margin:4px 0 0">En Android, si una palabra aparece en el texto de la oferta de inDrive, Copiloto cuenta el viaje como dentro de esta zona.</div>'+
+   '<div class="lbl">Palabras clave (calles o barrios que salen en la oferta, separadas por coma)</div><input class="pin" id="zKw" style="height:48px;font-size:16px" placeholder="Ej: alerce, mirasol" value="'+esc(d.kw||'')+'"><div class="d" style="font-size:12px;color:#6b7180;margin:4px 0 0">En Android, si una palabra aparece en el texto de la oferta de inDrive, Driver Plus cuenta el viaje como dentro de esta zona.</div>'+
    '<div class="lbl">Tipo</div><div class="seg"><button data-t="blocked" class="bad'+(d.type==='blocked'?' on':'')+'">⛔ Bloqueada</button><button data-t="allowed" class="good'+(d.type==='allowed'?' on':'')+'">✅ Permitida</button></div>'+
    (circ?'<div class="lbl">Radio: <b id="rLbl">'+d.r+' m</b> · arrastra el punto naranja para mover el centro</div><input type="range" id="zR" min="100" max="5000" step="50" value="'+d.r+'">':'<div class="lbl" style="text-transform:none">Polígono de '+d.pts.length+' vértices</div>')+
    '<div class="acts"><button class="btn ghost sm" id="zCancel">Cancelar</button><button class="btn sm" id="zSave">Guardar</button></div>'+
@@ -1620,7 +1620,7 @@ $('#acFile').addEventListener('change',function(){
   r.onload=function(){try{var d=JSON.parse(r.result);if(d.app!=='copiloto')throw 0;
     P=Object.assign({},DEF,d.params||{});normP();ZONES=d.zones||[];HIST=d.hist||[];ACC=Object.assign(ACC,d.acc||{});
     LS.set(K.params,P);LS.set(K.zones,ZONES);LS.set(K.hist,HIST);LS.set(K.acc,ACC);
-    initAccount();paramSummary();renderZoneChips();renderZonesOnMap();renderStats();refreshAnalyzer();syncNative();toast('Respaldo importado ✅')}catch(e){toast('Ese archivo no es un respaldo de Copiloto')}};
+    initAccount();paramSummary();renderZoneChips();renderZonesOnMap();renderStats();refreshAnalyzer();syncNative();toast('Respaldo importado ✅')}catch(e){toast('Ese archivo no es un respaldo de Driver Plus')}};
   r.readAsText(f);this.value='';
 });
 $('#acClearH').addEventListener('click',function(){
@@ -1689,26 +1689,26 @@ function renderNative(){
   if(!window.Android){box.style.display='none';return}
   box.style.display='block';
   var st={};try{st=JSON.parse(window.Android.status())}catch(e){}
-  if(st.version){var ud=st.ui?new Date(st.ui*1000):null;$('#verTxt').textContent='Copiloto Android v'+st.version+(ud?' · interfaz '+ud.getDate()+'/'+(ud.getMonth()+1)+' '+('0'+ud.getHours()).slice(-2)+':'+('0'+ud.getMinutes()).slice(-2):'')}
-  var h='<div class="sect" style="margin-top:22px">📡 Activar Copiloto en Android</div>';
+  if(st.version){var ud=st.ui?new Date(st.ui*1000):null;$('#verTxt').textContent='Driver Plus Android v'+st.version+(ud?' · interfaz '+ud.getDate()+'/'+(ud.getMonth()+1)+' '+('0'+ud.getHours()).slice(-2)+':'+('0'+ud.getMinutes()).slice(-2):'')}
+  var h='<div class="sect" style="margin-top:22px">📡 Activar Driver Plus en Android</div>';
   h+=chk(st.acc&&st.conn,'1. Accesibilidad',st.acc?(st.conn?'Activa: leyendo la app de inDrive.':'Activada, esperando conexión… si no cambia, desactívala y vuelve a activarla.'):'Necesaria para leer el precio y los km de cada oferta. Si Android la muestra bloqueada, toca “Ajuste restringido”.',
     st.acc&&st.conn?'':'<button class="btn sm" data-n="acc">Abrir</button>'+(st.acc?'':'<button class="btn ghost sm" data-n="info" style="margin-left:6px">Ajuste restringido</button>'));
   h+=chk(st.loc,'2. Ubicación (GPS)',st.loc?'Permiso concedido.':'Permite la ubicación “Mientras se usa la app”.',st.loc?'':'<button class="btn sm" data-n="loc">Permitir</button>');
   var gpsTxt=st.gpsAgo>=0?('Último punto: ±'+st.gpsAcc+' m, hace '+st.gpsAgo+' s.'):'Aún sin punto GPS.';
   h+=chk(st.gpsOn&&st.loc,'3. GPS con la pantalla apagada',st.gpsOn?gpsTxt:'Mantiene el GPS activo mientras manejas (verás una notificación fija).','<button class="btn '+(st.gpsOn?'ghost':'')+' sm" data-n="gps">'+(st.gpsOn?'Apagar':'Encender')+'</button>');
-  h+=chk(st.battery,'4. Batería sin restricciones',st.battery?'Sin restricciones.':'Busca Copiloto y elige “Sin restricciones” para que Android no lo cierre.',st.battery?'':'<button class="btn sm" data-n="bat">Abrir</button>');
+  h+=chk(st.battery,'4. Batería sin restricciones',st.battery?'Sin restricciones.':'Busca Driver Plus y elige “Sin restricciones” para que Android no lo cierre.',st.battery?'':'<button class="btn sm" data-n="bat">Abrir</button>');
   if(st.notif===false)h+=chk(false,'5. Notificaciones','Permítelas para ver el aviso del GPS.','<button class="btn sm" data-n="loc">Permitir</button>');
   h+=swRow('nOverlay','Burbuja con el veredicto','Se muestra sobre inDrive. No bloquea los toques.',ACC.nOverlay!==false);
   h+=swRow('nPos','Burbuja abajo en vez de arriba','Cámbiala si tapa algo importante.',ACC.nPos==='bottom');
-  h+=swRow('nSwap','Invertir distancias','Actívalo si Copiloto confunde recogida y viaje.',!!ACC.nSwap);
-  h+='<button class="btn ghost sm" data-n="diag" style="margin-top:12px">🔍 Ver lo que lee Copiloto</button>';
+  h+=swRow('nSwap','Invertir distancias','Actívalo si Driver Plus confunde recogida y viaje.',!!ACC.nSwap);
+  h+='<button class="btn ghost sm" data-n="diag" style="margin-top:12px">🔍 Ver lo que lee Driver Plus</button>';
   h+='<div class="sub" style="font-size:12px;margin:8px 0 0">App vigilada: '+esc(st.pkg||'')+(st.lastPkg?' · última app vista: '+esc(st.lastPkg):'')+'</div>';
   box.innerHTML=h;
 }
 function showDiag(){
   var d={screen:'',offer:'',trip:'',lastPkg:''};
   try{d=JSON.parse(window.Android.diag())}catch(e){}
-  openSheet('<h3>Lo que lee Copiloto</h3><p class="sub" style="font-size:13px">Abre inDrive con una oferta en pantalla, vuelve aquí y copia. Pégamelo en el chat y ajusto la lectura.</p>'+
+  openSheet('<h3>Lo que lee Driver Plus</h3><p class="sub" style="font-size:13px">Abre inDrive con una oferta en pantalla, vuelve aquí y copia. Pégamelo en el chat y ajusto la lectura.</p>'+
     '<div class="lbl">Última oferta detectada</div><textarea class="dg" id="dgO" readonly>'+esc(d.offer||'(aún no detecté ninguna oferta)')+'</textarea><button class="btn ghost sm" id="dgCO">Copiar oferta</button>'+
     '<div class="lbl">Última pantalla de fin de viaje</div><textarea class="dg" id="dgT" readonly>'+esc(d.trip||'(aún no vi la pregunta de viaje completado)')+'</textarea><button class="btn ghost sm" id="dgCT">Copiar fin de viaje</button>'+
     '<div class="lbl">Última pantalla de inDrive</div><textarea class="dg" id="dgS" readonly>'+esc(d.screen||'(aún no vi la app de inDrive)')+'</textarea><button class="btn ghost sm" id="dgCS">Copiar pantalla</button>',function(sh){
