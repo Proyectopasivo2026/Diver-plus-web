@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#ff6a13">
 <meta name="mobile-web-app-capable" content="yes">
 <title>Driver Plus</title>
-<meta name="copiloto-ui" content="1796110615">
+<meta name="copiloto-ui" content="1796113034">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
@@ -943,6 +943,7 @@ textarea.dg{width:100%;height:150px;font-size:11px;font-family:monospace;border:
         <div class="tile">Yango<small>PRÓXIMAMENTE</small></div>
       </div>
 
+      <div id="homeSw" style="display:grid;gap:8px;margin:0 0 12px"></div>
       <div id="homeWarn"></div>
       <div class="hstat">
         <div class="seg3" id="hSeg"><button data-p="day" class="on">Hoy</button><button data-p="week">Semana</button><button data-p="month">Mes</button></div>
@@ -1081,7 +1082,7 @@ textarea.dg{width:100%;height:150px;font-size:11px;font-family:monospace;border:
       <input type="file" id="acFile" accept="application/json,.json" style="display:none">
       <button class="btn red sm" id="acClearH">Borrar historial de viajes</button>
     </div>
-    <p class="sub" style="margin-top:18px;font-size:13px"><span id="verTxt">Driver Plus v0.7 (prueba)</span> · tus datos se guardan en este teléfono.</p>
+    <p class="sub" style="margin-top:18px;font-size:13px"><span id="verTxt">Driver Plus v0.8 (prueba)</span> · tus datos se guardan en este teléfono.</p>
   </section>
 
   <!-- PARÁMETROS -->
@@ -1581,7 +1582,20 @@ function periodStart(p){
   if(p==='month'){d.setDate(1);return d.getTime()}
   return d.getTime();
 }
+function renderHomeSw(){
+  var el=document.getElementById('homeSw');if(!el)return;
+  el.innerHTML=swRow('hOn','Análisis de ofertas','Lee cada oferta y te dice si conviene.',ACC.nOn!==false)+swRow('hAuto','Abrir ofertas solas','Toca cada oferta para medir km y rentabilidad.',ACC.nAuto!==false)+swRow('hAcc','Aceptar solas las que cumplen','Pulsa Aceptar cuando cumple todos tus parámetros.',!!ACC.nAcc);
+}
+document.addEventListener('click',function(e){
+  var b=e.target.closest('#homeSw [data-sw]');if(!b)return;
+  var k=b.dataset.sw;
+  if(k==='hOn')ACC.nOn=!(ACC.nOn!==false);
+  else if(k==='hAuto')ACC.nAuto=(ACC.nAuto===false);
+  else if(k==='hAcc')ACC.nAcc=!ACC.nAcc;
+  LS.set(K.acc,ACC);syncNative();renderHomeSw();
+});
 function renderHome(){
+  renderHomeSw();
   var from=periodStart(HP),w=HIST.filter(function(h){return h.ts>=from}),acc=w.filter(function(h){return h.decision==='aceptado'});
   var sn=0,sk=0;acc.forEach(function(h){sn+=h.net||0;sk+=h.kmTot||0});
   $('#hNet').textContent=acc.length?money(sn):money(0);
@@ -1661,7 +1675,7 @@ $('#fab').addEventListener('click',function(){
 /* ================= puente con la app Android ================= */
 function syncNative(){
   if(!window.Android)return;
-  try{window.Android.setConfig(JSON.stringify({params:P,zones:ZONES,pkg:ACC.pkg,swap:!!ACC.nSwap,pos:ACC.nPos||'top',overlay:ACC.nOverlay!==false,auto:ACC.nAuto!==false,autoAccept:!!ACC.nAcc}))}catch(e){}
+  try{window.Android.setConfig(JSON.stringify({params:P,zones:ZONES,pkg:ACC.pkg,swap:!!ACC.nSwap,pos:ACC.nPos||'top',overlay:ACC.nOverlay!==false,auto:ACC.nAuto!==false,autoAccept:!!ACC.nAcc,on:ACC.nOn!==false}))}catch(e){}
 }
 function pullNative(){
   if(!window.Android)return;
