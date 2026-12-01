@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#ff6a13">
 <meta name="mobile-web-app-capable" content="yes">
 <title>Driver Plus</title>
-<meta name="copiloto-ui" content="1796140007">
+<meta name="copiloto-ui" content="1796142864">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
@@ -949,8 +949,8 @@ textarea.dg{width:100%;height:150px;font-size:11px;font-family:monospace;border:
         <div class="net"><small>Ganancia neta (después de combustible)</small><b id="hNet">–</b><i id="hNetSub"></i></div>
         <div class="big2">
           <div class="stat"><small>Viajes realizados</small><b id="hDone">0</b></div>
-          <div class="stat"><small>Ofertas no tomadas</small><b id="hSkip">0</b></div>
-          <div class="stat"><small>Neto por km</small><b id="hKm">–</b></div>
+          <div class="stat"><small>Viajes aceptados</small><b id="hSkip">0</b></div>
+          <div class="stat"><small>Ingresos generados</small><b id="hKm">–</b></div>
           <div class="stat"><small>Km recorridos</small><b id="hKms">–</b></div>
         </div>
         <button class="btn ghost sm" id="hHist" style="margin-top:12px">Ver historial de viajes</button>
@@ -1081,7 +1081,7 @@ textarea.dg{width:100%;height:150px;font-size:11px;font-family:monospace;border:
       <input type="file" id="acFile" accept="application/json,.json" style="display:none">
       <button class="btn red sm" id="acClearH">Borrar historial de viajes</button>
     </div>
-    <p class="sub" style="margin-top:18px;font-size:13px"><span id="verTxt">Driver Plus v1.5 (prueba)</span> · tus datos se guardan en este teléfono.</p>
+    <p class="sub" style="margin-top:18px;font-size:13px"><span id="verTxt">Driver Plus v1.6 (prueba)</span> · tus datos se guardan en este teléfono.</p>
   </section>
 
   <!-- PARÁMETROS -->
@@ -1613,8 +1613,9 @@ function renderHome(){
   $('#hNet').textContent=acc.length?money(sn):money(0);
   $('#hNetSub').textContent=acc.length?('Ticket medio '+money(acc.reduce(function(a,h){return a+(h.price||0)},0)/acc.length)):'Aún sin viajes completados en este período';
   $('#hDone').textContent=acc.length;
-  $('#hSkip').textContent=w.length-acc.length;
-  $('#hKm').textContent=acc.length&&sk>0?money(sn/sk):'–';
+  $('#hSkip').textContent=w.filter(function(h){return h.acc||h.decision==='aceptado'}).length;
+  var inc=0;acc.forEach(function(h){inc+=(h.earn!=null?h.earn:(h.price||0))});
+  $('#hKm').textContent=acc.length?money(inc):money(0);
   $('#hKms').textContent=acc.length?num(sk)+' '+unitName():'–';
   $$('#hSeg button').forEach(function(b){b.classList.toggle('on',b.dataset.p===HP)});
   var wb=$('#homeWarn');wb.innerHTML='';
@@ -1695,9 +1696,12 @@ function pullNative(){
     var a=JSON.parse(window.Android.pullEvents()||'[]');
     if(a.length){var ids={};HIST.forEach(function(h){ids[h.id]=1});var n=0;
       a.forEach(function(e){
-        if(e.type==='done'){
+        if(e.type==='accepted'){
+          var ta=e.ref?HIST.filter(function(h){return h.id===e.ref})[0]:null;
+          if(ta&&!ta.acc){ta.acc=true;ta.earn=e.earn;n++}
+        }else if(e.type==='done'){
           var t=e.ref?HIST.filter(function(h){return h.id===e.ref})[0]:null;
-          if(t){if(t.decision!=='aceptado'){t.decision='aceptado';t.doneTs=e.doneTs;n++}}
+          if(t){if(t.decision!=='aceptado'){t.decision='aceptado';t.acc=true;t.earn=e.earn;t.doneTs=e.doneTs;n++}}
           else if(!ids[e.id]){HIST.push(e);ids[e.id]=1;n++}
         }else if(!ids[e.id]){HIST.push(e);ids[e.id]=1;n++}
       });
