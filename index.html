@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#ff6a13">
 <meta name="mobile-web-app-capable" content="yes">
 <title>Driver Plus</title>
-<meta name="copiloto-ui" content="1796137786">
+<meta name="copiloto-ui" content="1796138313">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
@@ -1588,7 +1588,7 @@ function renderHomeSw(){
 document.addEventListener('click',function(e){
   var b=e.target.closest('#homeSw [data-sw]');if(!b)return;
   var k=b.dataset.sw;
-  else if(k==='hAuto')ACC.nAuto=(ACC.nAuto===false);
+  if(k==='hAuto')ACC.nAuto=(ACC.nAuto===false);
   else if(k==='hAcc')ACC.nAcc=!ACC.nAcc;
   else if(k==='hCnt')ACC.nCnt=!ACC.nCnt;
   LS.set(K.acc,ACC);syncNative();renderHomeSw();
