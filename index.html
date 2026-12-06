@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#ff6a13">
 <meta name="mobile-web-app-capable" content="yes">
 <title>Driver Plus</title>
-<meta name="copiloto-ui" content="1796157015">
+<meta name="copiloto-ui" content="1796577788">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
@@ -758,6 +758,19 @@ details[open] summary:after{content:" ▴"}
 
 /* navegación inferior */
 .hstat{background:#fff;border:1px solid var(--line);border-radius:26px;padding:16px;margin-top:12px;box-shadow:0 6px 24px rgba(10,20,40,.06)}
+.pnav{display:flex;align-items:center;gap:8px;margin-top:10px}
+.pnav button{width:44px;height:44px;border-radius:14px;background:var(--card);font-size:24px;font-weight:800;color:var(--or)}
+.pnav button:disabled{opacity:.3}
+.pnav #hLabel{flex:1;text-align:center;font-weight:800;font-size:16px;text-transform:capitalize}
+.pstrip{display:flex;gap:6px;overflow-x:auto;margin-top:10px;padding-bottom:4px;scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch}
+.pstrip::-webkit-scrollbar{display:none}
+.pstrip button{flex:0 0 auto;min-width:58px;padding:8px 6px;border-radius:14px;background:var(--card);text-align:center;scroll-snap-align:center;border:2px solid transparent}
+.pstrip button small{display:block;font-size:11px;color:#7b8190;font-weight:700;text-transform:capitalize}
+.pstrip button b{display:block;font-size:17px;margin:1px 0}
+.pstrip button i{display:block;font-style:normal;font-size:11px;font-weight:700;color:#9aa0ad}
+.pstrip button.has i{color:#16a34a}
+.pstrip button.on{background:#fff;border-color:var(--or);box-shadow:0 2px 8px rgba(0,0,0,.1)}
+.pstrip button.fut{opacity:.35}
 .seg3{display:flex;background:var(--card);border-radius:16px;padding:4px;gap:4px}
 .seg3 button{flex:1;height:38px;border-radius:12px;font-weight:700;font-size:14px;color:#7b8190}
 .seg3 button.on{background:#fff;color:var(--or);box-shadow:0 2px 8px rgba(0,0,0,.1)}
@@ -948,7 +961,9 @@ textarea.dg{width:100%;height:150px;font-size:11px;font-family:monospace;border:
 
       <div id="homeWarn"></div>
       <div class="hstat">
-        <div class="seg3" id="hSeg"><button data-p="day" class="on">Hoy</button><button data-p="week">Semana</button><button data-p="month">Mes</button></div>
+        <div class="seg3" id="hSeg"><button data-p="day" class="on">Día</button><button data-p="week">Semana</button><button data-p="month">Mes</button><button data-p="year">Año</button></div>
+        <div class="pnav"><button id="hPrev" aria-label="Anterior">‹</button><div id="hLabel">Hoy</div><button id="hNext" aria-label="Siguiente">›</button></div>
+        <div class="pstrip" id="hStrip"></div>
         <div class="net"><small>Ganancia neta (después de combustible)</small><b id="hNet">–</b><i id="hNetSub"></i></div>
         <div class="big2">
           <div class="stat"><small>Viajes realizados</small><b id="hDone">0</b></div>
@@ -1084,7 +1099,7 @@ textarea.dg{width:100%;height:150px;font-size:11px;font-family:monospace;border:
       <input type="file" id="acFile" accept="application/json,.json" style="display:none">
       <button class="btn red sm" id="acClearH">Borrar historial de viajes</button>
     </div>
-    <p class="sub" style="margin-top:18px;font-size:13px"><span id="verTxt">Driver Plus v1.8 (prueba)</span> · tus datos se guardan en este teléfono.</p>
+    <p class="sub" style="margin-top:18px;font-size:13px"><span id="verTxt">Driver Plus v1.9 (prueba)</span> · tus datos se guardan en este teléfono.</p>
   </section>
 
   <!-- PARÁMETROS -->
@@ -1607,11 +1622,59 @@ $('#openHist').addEventListener('click',function(){
 
 /* ================= inicio: estadísticas ================= */
 var HP='day';
-function periodStart(p){
-  var d=new Date();d.setHours(0,0,0,0);
-  if(p==='week')return weekStart(0);
-  if(p==='month'){d.setDate(1);return d.getTime()}
-  return d.getTime();
+var HC=new Date();HC.setHours(0,0,0,0);
+var MN=['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'],MFULL=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'],DN=['dom','lun','mar','mié','jue','vie','sáb'];
+function sod(d){var x=new Date(d);x.setHours(0,0,0,0);return x}
+function periodRange(p,c){
+  var d=sod(c),a,b;
+  if(p==='week'){var dd=(d.getDay()+6)%7;a=new Date(d);a.setDate(d.getDate()-dd);b=new Date(a);b.setDate(a.getDate()+7)}
+  else if(p==='month'){a=new Date(d.getFullYear(),d.getMonth(),1);b=new Date(d.getFullYear(),d.getMonth()+1,1)}
+  else if(p==='year'){a=new Date(d.getFullYear(),0,1);b=new Date(d.getFullYear()+1,0,1)}
+  else{a=d;b=new Date(d);b.setDate(d.getDate()+1)}
+  return [a.getTime(),b.getTime()];
+}
+function periodLabel(p,c){
+  var d=sod(c),t=sod(new Date()),r=periodRange(p,c);
+  if(p==='day'){var isT=d.getTime()===t.getTime();return (isT?'Hoy · ':'')+DN[d.getDay()]+' '+d.getDate()+' '+MN[d.getMonth()]+' '+d.getFullYear()}
+  if(p==='week'){var f=new Date(r[0]),e=new Date(r[1]-864e5);return f.getDate()+' '+MN[f.getMonth()]+' – '+e.getDate()+' '+MN[e.getMonth()]+' '+e.getFullYear()}
+  if(p==='month')return MFULL[d.getMonth()]+' '+d.getFullYear();
+  return String(d.getFullYear());
+}
+function stepPeriod(p,c,k){
+  var d=sod(c);
+  if(p==='week')d.setDate(d.getDate()+7*k);
+  else if(p==='month'){d.setDate(1);d.setMonth(d.getMonth()+k)}
+  else if(p==='year'){d.setDate(1);d.setFullYear(d.getFullYear()+k)}
+  else d.setDate(d.getDate()+k);
+  return d;
+}
+function incomeOf(h){return h.earn!=null?h.earn:(h.price||0)}
+function incomeBetween(a,b){var t=0,n=0;HIST.forEach(function(h){if(h.decision==='aceptado'&&h.ts>=a&&h.ts<b){t+=incomeOf(h);n++}});return [t,n]}
+function shortMoney(v){return v>=1000000?(Math.round(v/100000)/10)+'M':v>=1000?Math.round(v/1000)+'k':String(Math.round(v))}
+function renderStrip(){
+  var el=$('#hStrip'),c=sod(HC),now=sod(new Date()),h='',sel=null;
+  if(HP==='day'||HP==='week'){
+    var y=c.getFullYear(),m=c.getMonth(),n=new Date(y,m+1,0).getDate();
+    for(var i=1;i<=n;i++){
+      var d0=new Date(y,m,i),a=d0.getTime(),b=a+864e5,inc=incomeBetween(a,b)[0];
+      var r=periodRange(HP,c),on=HP==='day'?(d0.getTime()===c.getTime()):(a>=r[0]&&a<r[1]);
+      h+='<button data-d="'+a+'" class="'+(on?'on ':'')+(inc>0?'has ':'')+(a>now.getTime()?'fut':'')+'"><small>'+DN[d0.getDay()]+'</small><b>'+i+'</b><i>'+(inc>0?shortMoney(inc):'·')+'</i></button>';
+    }
+  }else if(HP==='month'){
+    for(var k=0;k<12;k++){
+      var a2=new Date(c.getFullYear(),k,1).getTime(),b2=new Date(c.getFullYear(),k+1,1).getTime(),inc2=incomeBetween(a2,b2)[0];
+      h+='<button data-d="'+a2+'" class="'+(k===c.getMonth()?'on ':'')+(inc2>0?'has ':'')+(a2>now.getTime()?'fut':'')+'"><small>'+c.getFullYear()+'</small><b>'+MN[k]+'</b><i>'+(inc2>0?shortMoney(inc2):'·')+'</i></button>';
+    }
+  }else{
+    var y0=now.getFullYear()-4;HIST.forEach(function(x){var yy=new Date(x.ts).getFullYear();if(yy<y0)y0=yy});
+    for(var yy2=y0;yy2<=now.getFullYear()+0;yy2++){
+      var a3=new Date(yy2,0,1).getTime(),b3=new Date(yy2+1,0,1).getTime(),inc3=incomeBetween(a3,b3)[0];
+      h+='<button data-d="'+a3+'" class="'+(yy2===c.getFullYear()?'on ':'')+(inc3>0?'has':'')+'"><small>año</small><b>'+yy2+'</b><i>'+(inc3>0?shortMoney(inc3):'·')+'</i></button>';
+    }
+  }
+  el.innerHTML=h;
+  var on=el.querySelector('.on');
+  if(on){try{el.scrollLeft=on.offsetLeft-el.clientWidth/2+on.clientWidth/2}catch(e){}}
 }
 function renderHomeSw(){
   var el=document.getElementById('homeSw');if(!el)return;
@@ -1627,7 +1690,7 @@ document.addEventListener('click',function(e){
 });
 function renderHome(){
   renderHomeSw();
-  var from=periodStart(HP),w=HIST.filter(function(h){return h.ts>=from}),acc=w.filter(function(h){return h.decision==='aceptado'});
+  var pr=periodRange(HP,HC),w=HIST.filter(function(h){return h.ts>=pr[0]&&h.ts<pr[1]}),acc=w.filter(function(h){return h.decision==='aceptado'});
   var sn=0,sk=0;acc.forEach(function(h){sn+=h.net||0;sk+=h.kmTot||0});
   $('#hNet').textContent=acc.length?money(sn):money(0);
   $('#hNetSub').textContent=acc.length?('Ticket medio '+money(acc.reduce(function(a,h){return a+(h.price||0)},0)/acc.length)):'Aún sin viajes completados en este período';
@@ -1637,6 +1700,9 @@ function renderHome(){
   $('#hKm').textContent=acc.length?money(inc):money(0);
   $('#hKms').textContent=acc.length?num(sk)+' '+unitName():'–';
   $$('#hSeg button').forEach(function(b){b.classList.toggle('on',b.dataset.p===HP)});
+  $('#hLabel').textContent=periodLabel(HP,HC);
+  var nx=stepPeriod(HP,HC,1);$('#hNext').disabled=periodRange(HP,nx)[0]>Date.now();
+  renderStrip();
   var wb=$('#homeWarn');wb.innerHTML='';
   if(window.Android){
     try{var st=JSON.parse(window.Android.status());
@@ -1644,7 +1710,15 @@ function renderHome(){
     }catch(e){}
   }
 }
-$('#hSeg').addEventListener('click',function(e){var b=e.target.closest('[data-p]');if(!b)return;HP=b.dataset.p;renderHome()});
+$('#hSeg').addEventListener('click',function(e){var b=e.target.closest('[data-p]');if(!b)return;HP=b.dataset.p;if(HP==='day'&&periodRange('day',HC)[0]>Date.now()){HC=sod(new Date())}renderHome()});
+$('#hPrev').addEventListener('click',function(){HC=stepPeriod(HP,HC,-1);renderHome()});
+$('#hNext').addEventListener('click',function(){var n=stepPeriod(HP,HC,1);if(periodRange(HP,n)[0]>Date.now())return;HC=n;renderHome()});
+$('#hStrip').addEventListener('click',function(e){var b=e.target.closest('[data-d]');if(!b)return;var d=new Date(+b.dataset.d);if(d.getTime()>Date.now())return;HC=d;renderHome()});
+(function(){var sx=0,sy=0,el=document.getElementById('hLabel');if(!el)return;
+  el.addEventListener('touchstart',function(e){sx=e.touches[0].clientX;sy=e.touches[0].clientY},{passive:true});
+  el.addEventListener('touchend',function(e){var dx=e.changedTouches[0].clientX-sx,dy=e.changedTouches[0].clientY-sy;if(Math.abs(dx)>50&&Math.abs(dx)>Math.abs(dy)){if(dx<0)$('#hNext').click();else $('#hPrev').click()}});
+  el.addEventListener('click',function(){HC=sod(new Date());HP='day';renderHome()});
+})();
 $('#hHist').addEventListener('click',function(){$('#openHist').click()});
 $('#homeWarn').addEventListener('click',function(e){if(e.target.closest('#hFix'))setView('account')});
 
