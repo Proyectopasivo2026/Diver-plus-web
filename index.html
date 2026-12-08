@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#ff6a13">
 <meta name="mobile-web-app-capable" content="yes">
 <title>Driver Plus</title>
-<meta name="copiloto-ui" content="1796688836">
+<meta name="copiloto-ui" content="1796701273">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
@@ -776,7 +776,7 @@ details[open] summary:after{content:" ▴"}
 .seg3 button.on{background:#fff;color:var(--or);box-shadow:0 2px 8px rgba(0,0,0,.1)}
 .big2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
 .big2 .stat{padding:14px}.big2 .stat small{display:block;font-size:12px;color:var(--muted);font-weight:600}.big2 .stat b{display:block;font-size:26px;margin-top:4px}
-.net{background:#05070d;color:#fff;border-radius:22px;padding:18px;margin-top:12px}.net small{display:block;color:#aab0bd;font-size:13px;font-weight:600}.net b{display:block;font-size:34px;margin-top:4px}.net i{display:block;font-style:normal;color:#aab0bd;font-size:12px;margin-top:4px}
+.net{background:#05070d;color:#fff;border-radius:22px;padding:18px;margin-top:12px}.net small{display:block;color:#aab0bd;font-size:13px;font-weight:600}.net b{display:block;font-size:34px;margin-top:4px}.net i{display:block;font-style:normal;color:#aab0bd;font-size:12px;margin-top:4px}.nbr{margin-top:12px;border-top:1px solid #222836;padding-top:10px;display:grid;gap:6px}.nbr span{display:flex;justify-content:space-between;font-size:13px;color:#aab0bd}.nbr em{font-style:normal;color:#fff;font-weight:700}.nbr .dn em{color:#ff8a80}
 .nav{position:fixed;left:14px;right:96px;bottom:calc(14px + var(--sab));height:68px;border-radius:34px;background:rgba(255,255,255,.96);box-shadow:0 8px 30px rgba(0,0,0,.14);display:flex;align-items:center;justify-content:space-around;padding:0 6px;z-index:520;backdrop-filter:blur(8px)}
 .nav button{flex:1;height:100%;display:flex;align-items:center;justify-content:center;color:#a6abb8;position:relative}
 .nav button svg{width:28px;height:28px}
@@ -964,7 +964,7 @@ textarea.dg{width:100%;height:150px;font-size:11px;font-family:monospace;border:
         <div class="seg3" id="hSeg"><button data-p="day" class="on">Día</button><button data-p="week">Semana</button><button data-p="month">Mes</button><button data-p="year">Año</button></div>
         <div class="pnav"><button id="hPrev" aria-label="Anterior">‹</button><div id="hLabel">Hoy</div><button id="hNext" aria-label="Siguiente">›</button></div>
         <div class="pstrip" id="hStrip"></div>
-        <div class="net"><small>Ganancia neta (después de combustible)</small><b id="hNet">–</b><i id="hNetSub"></i></div>
+        <div class="net"><small>Ganancia neta (después de combustible y comisión)</small><b id="hNet">–</b><i id="hNetSub"></i><div class="nbr" id="hNetBr"></div></div>
         <div class="big2">
           <div class="stat"><small>Viajes realizados</small><b id="hDone">0</b></div>
           <div class="stat"><small>Viajes aceptados</small><b id="hSkip">0</b></div>
@@ -1071,7 +1071,7 @@ textarea.dg{width:100%;height:150px;font-size:11px;font-family:monospace;border:
       <div class="legend"><span><i style="background:var(--green)"></i>Libres</span><span><i style="background:var(--amber)"></i>Realizados</span><span><i style="background:var(--red)"></i>Bloqueados</span></div>
     </div>
     <div class="money3">
-      <div class="stat"><small>Neto aceptado</small><b id="mNet">–</b></div>
+      <div class="stat"><small>Neto aceptado (tras comisión)</small><b id="mNet">–</b></div>
       <div class="stat"><small>Neto por km</small><b id="mKm">–</b></div>
       <div class="stat"><small>Ticket medio</small><b id="mTick">–</b></div>
     </div>
@@ -1601,6 +1601,7 @@ function renderStats(){
   $('#plot').innerHTML=h;
   var acc=w.filter(function(h){return h.decision==='aceptado'}),sn=0,sk=0,sp=0;
   acc.forEach(function(h){sn+=h.net;sk+=h.kmTot;sp+=h.price});
+  var cm2=commCalc(acc);sn-=cm2.tot;
   $('#mNet').textContent=acc.length?money(sn):'–';$('#mKm').textContent=acc.length&&sk>0?money(sn/sk):'–';$('#mTick').textContent=acc.length?money(sp/acc.length):'–';
   $('#hCount').textContent='Historial ('+HIST.length+')';
   if(CUR==='home')renderHome();
@@ -1648,6 +1649,9 @@ function stepPeriod(p,c,k){
   return d;
 }
 function incomeOf(h){return h.earn!=null?h.earn:(h.price||0)}
+var COMM={indrive:{r:10.6,n:'inDrive'},uber:{r:20,n:'Uber'}};
+function commTxt(r){return String(r).replace('.',',')}
+function commCalc(list){var by={},tot=0;list.forEach(function(h){var k=h.app||'indrive',c=COMM[k];if(!c)return;var m=incomeOf(h)*c.r/100;tot+=m;by[k]=(by[k]||0)+m});return {tot:tot,by:by}}
 function incomeBetween(a,b){var t=0,n=0;HIST.forEach(function(h){if(h.decision==='aceptado'&&h.ts>=a&&h.ts<b){t+=incomeOf(h);n++}});return [t,n]}
 function shortMoney(v){return v>=1000000?(Math.round(v/100000)/10)+'M':v>=1000?Math.round(v/1000)+'k':String(Math.round(v))}
 function renderStrip(){
@@ -1691,7 +1695,14 @@ function renderHome(){
   renderHomeSw();
   var pr=periodRange(HP,HC),w=HIST.filter(function(h){return h.ts>=pr[0]&&h.ts<pr[1]}),acc=w.filter(function(h){return h.decision==='aceptado'});
   var sn=0,sk=0;acc.forEach(function(h){sn+=h.net||0;sk+=h.kmTot||0});
-  $('#hNet').textContent=acc.length?money(sn):money(0);
+  var cm=commCalc(acc);
+  $('#hNet').textContent=acc.length?money(sn-cm.tot):money(0);
+  var br='';
+  if(acc.length){
+    br='<span>Después de combustible<em>'+money(sn)+'</em></span>';
+    Object.keys(cm.by).forEach(function(k){br+='<span class="dn">Descuento '+commTxt(COMM[k].r)+'% '+COMM[k].n+'<em>−'+money(cm.by[k])+'</em></span>'});
+  }
+  $('#hNetBr').innerHTML=br;
   $('#hNetSub').textContent=acc.length?('Ticket medio '+money(acc.reduce(function(a,h){return a+(h.price||0)},0)/acc.length)):'Aún sin viajes completados en este período';
   $('#hDone').textContent=acc.length;
   $('#hSkip').textContent=w.filter(function(h){return h.acc||h.decision==='aceptado'}).length;
